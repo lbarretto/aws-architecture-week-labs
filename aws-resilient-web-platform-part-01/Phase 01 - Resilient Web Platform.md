@@ -102,7 +102,7 @@ Receiving user requests and processing them reliably is a common need in compani
 
 ### Developed Architecture
 
-<div align="center"><img src="docs/images/proj1_EN.drawio.png" alt="Developed architecture diagram of the resilient 3-tier web platform" width="800" /></div>
+<div align="center"><img src="docs/images/proj1_EN.drawio.png" alt="Developed architecture diagram of the resilient 3-tier web platform" width="1000" /></div>
 
 *Figure: Developed architecture diagram of the resilient 3-tier web platform.*
 

@@ -102,7 +102,7 @@ Receber requisições de usuários e processá-las de forma confiável é uma ne
 
 ### Arquitetura Desenvolvida
 
-<div align="center"><img src="docs/images/proj1_EN.drawio.png" alt="Diagrama da arquitetura desenvolvida da plataforma web resiliente de 3 camadas" width="800" /></div>
+<div align="center"><img src="docs/images/proj1_EN.drawio.png" alt="Diagrama da arquitetura desenvolvida da plataforma web resiliente de 3 camadas" width="1000" /></div>
 
 *Figura: Diagrama da arquitetura desenvolvida da plataforma web resiliente de 3 camadas.*
 

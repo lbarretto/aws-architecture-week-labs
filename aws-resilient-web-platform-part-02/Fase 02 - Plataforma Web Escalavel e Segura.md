@@ -111,13 +111,13 @@ A principal razão é que elas reduzem o trabalho manual e a dependência de pes
 
 ### Arquitetura da Fase 01
 
-<div align="center"><img src="../aws-resilient-web-platform-part-01/docs/images/proj1_EN.drawio.png" alt="Diagrama da arquitetura desenvolvida na Fase 01 da plataforma web resiliente de 3 camadas" width="800" /></div>
+<div align="center"><img src="../aws-resilient-web-platform-part-01/docs/images/proj1_EN.drawio.png" alt="Diagrama da arquitetura desenvolvida na Fase 01 da plataforma web resiliente de 3 camadas" width="1000" /></div>
 
 *Figura: Diagrama da arquitetura desenvolvida na Fase 01 da plataforma web resiliente de 3 camadas.*
 
 ### Arquitetura da Fase 02 (Nova Versão)
 
-<div align="center"><img src="docs/images/proj2_EN.drawio.png" alt="Diagrama da arquitetura desenvolvida na Fase 02, com CloudFront, Application Load Balancer, Auto Scaling Groups de frontend e backend, SQS com Dead-Letter Queue, DynamoDB, Session Manager e Parameter Store" width="800" /></div>
+<div align="center"><img src="docs/images/proj2_EN.drawio.png" alt="Diagrama da arquitetura desenvolvida na Fase 02, com CloudFront, Application Load Balancer, Auto Scaling Groups de frontend e backend, SQS com Dead-Letter Queue, DynamoDB, Session Manager e Parameter Store" width="1000" /></div>
 
 *Figura: Diagrama da nova versão da arquitetura, desenvolvida na Fase 02 da plataforma web.*
 

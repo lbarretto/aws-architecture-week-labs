@@ -111,7 +111,7 @@ The main reason is that they reduce manual work and the dependence on people to 
 
 ### Developed Architecture
 
-<div align="center"><img src="docs/images/proj2_EN.drawio.png" alt="Architecture diagram developed in Phase 02, with CloudFront, Application Load Balancer, frontend and backend Auto Scaling Groups, SQS with Dead-Letter Queue, DynamoDB, Session Manager, and Parameter Store" width="800" /></div>
+<div align="center"><img src="docs/images/proj2_EN.drawio.png" alt="Architecture diagram developed in Phase 02, with CloudFront, Application Load Balancer, frontend and backend Auto Scaling Groups, SQS with Dead-Letter Queue, DynamoDB, Session Manager, and Parameter Store" width="1000" /></div>
 
 *Figure: Architecture diagram developed in Phase 02 of the web platform.*
 
