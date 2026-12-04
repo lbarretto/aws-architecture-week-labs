@@ -1,6 +1,6 @@
 <h1 align="center">🏗️ Phase 01 – Resilient 3-Tier Web Platform</h1>
 
-<div align="center"><img src="docs/images/cover_pt1.jpg" alt="Part 01 Cover – Resilient 3-Tier Web Platform" width="800" /></div>
+<div align="center"><img src="docs/images/cover_pt1.jpg" alt="Part 01 Cover – Resilient 3-Tier Web Platform" width="1000" /></div>
 
 <p align="center"><strong>Web application with ALB, EC2, SQS, and DynamoDB across multiple Availability Zones</strong></p>
 

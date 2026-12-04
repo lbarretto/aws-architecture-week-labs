@@ -1,6 +1,6 @@
 <h1 align="center">🏗️ Fase 02 – Plataforma Web Escalável e Segura</h1>
 
-<div align="center"><img src="docs/images/cover_pt1.png" alt="Capa da Fase 02 – Plataforma Web Escalável e Segura" width="800" /></div>
+<div align="center"><img src="docs/images/cover_pt1.png" alt="Capa da Fase 02 – Plataforma Web Escalável e Segura" width="1000" /></div>
 
 <p align="center"><strong>Auto Scaling, CloudFront, Parameter Store, Session Manager e DLQ sobre a arquitetura de 3 camadas da Fase 01</strong></p>
 

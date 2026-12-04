@@ -1,6 +1,6 @@
 <h1 align="center">🏗️ Fase 01 – Plataforma Web Resiliente de 3 Camadas</h1>
 
-<div align="center"><img src="docs/images/cover_pt1.jpg" alt="Capa da Parte 01 – Plataforma Web Resiliente de 3 Camadas" width="800" /></div>
+<div align="center"><img src="docs/images/cover_pt1.jpg" alt="Capa da Parte 01 – Plataforma Web Resiliente de 3 Camadas" width="1000" /></div>
 
 <p align="center"><strong>Aplicação web com ALB, EC2, SQS e DynamoDB em múltiplas Zonas de Disponibilidade</strong></p>
 

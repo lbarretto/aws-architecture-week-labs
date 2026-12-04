@@ -1,6 +1,6 @@
 <h1 align="center">🏗️ Phase 02 – Scalable and Secure Web Platform</h1>
 
-<div align="center"><img src="docs/images/cover_pt1.png" alt="Phase 02 Cover – Scalable and Secure Web Platform" width="800" /></div>
+<div align="center"><img src="docs/images/cover_pt1.png" alt="Phase 02 Cover – Scalable and Secure Web Platform" width="1000" /></div>
 
 <p align="center"><strong>Auto Scaling, CloudFront, Parameter Store, Session Manager, and DLQ on top of the Phase 01 3-tier architecture</strong></p>
 
