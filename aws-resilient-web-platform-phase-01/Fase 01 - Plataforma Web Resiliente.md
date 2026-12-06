@@ -40,15 +40,19 @@
 
 ## 📖 Sobre o Projeto
 
-Este projeto nasceu de um desafio proposto pela Escola da Nuvem durante a Semana de Arquitetura e faz parte da minha preparação para a certificação **AWS Certified Solutions Architect – Associate**. Nele, montei do zero uma aplicação web de 3 camadas (frontend, backend e banco de dados) pensada para ser escalável, resiliente e segura. Provisionei uma tabela no DynamoDB para guardar os registros, criei uma fila no Amazon SQS para separar o frontend do backend, estruturei os grupos de segurança e a role do IAM e subi quatro instâncias EC2, duas para cada camada, distribuídas em duas Zonas de Disponibilidade. Para fechar, publiquei a aplicação por meio de um Application Load Balancer, que é a única peça exposta à internet. Este projeto foi desenvolvido usando a região `us-west-1` (Norte da Califórnia).
+Este projeto nasceu de um desafio proposto pela Escola da Nuvem durante a Semana de Arquitetura e faz parte da minha preparação para a certificação **AWS Certified Solutions Architect – Associate**. Ele é o ponto de partida de uma história de evolução em três fases, onde construo a base de uma aplicação web resiliente na AWS.
 
-Este é o primeiro de uma série de três projetos, em que cada dia complementa o anterior, e aqui construí a base sobre a qual as próximas etapas vão evoluir.
+**O que construí:** montei do zero uma aplicação web de 3 camadas (frontend, backend e banco de dados), provisionando uma tabela no DynamoDB para guardar os registros, uma fila no Amazon SQS para separar o frontend do backend, os grupos de segurança, a role do IAM e quatro instâncias EC2 (duas por camada) em sub-redes privadas de duas Zonas de Disponibilidade, publicadas por meio de um Application Load Balancer exposto à internet. Este projeto foi desenvolvido usando a região `us-west-1` (Norte da Califórnia).
+
+Este é o primeiro de uma série de três projetos, em que cada fase complementa a anterior.
 
 > 💬 *Aprendi na prática que desacoplar frontend e backend com uma fila faz com que a falha de uma camada não derrube a outra, e que distribuir as instâncias em mais de uma AZ mantém a aplicação no ar mesmo se uma zona ficar indisponível.*
 
 ---
 
 ## 🎯 Objetivos
+
+Organizei os objetivos na ordem em que construí a arquitetura: primeiro dados e mensageria, depois segurança, em seguida computação e, por fim, entrega ao usuário e validação.
 
 - 🗄️ Criar uma tabela no DynamoDB para armazenar, a longo prazo, as requisições processadas.
 - 📨 Criar uma fila Amazon SQS padrão para receber as requisições enviadas pelo frontend e desacoplar as camadas.
@@ -64,6 +68,8 @@ Este é o primeiro de uma série de três projetos, em que cada dia complementa 
 ## 🧩 Cenário
 
 Assumi o papel de responsável pelas decisões de arquitetura em nuvem da empresa. O desafio era hospedar uma aplicação web de 3 camadas que continuasse funcionando mesmo diante de falhas, mantendo a superfície de exposição mínima. Parti de uma VPC já existente, com sub-redes públicas e privadas divididas entre duas Zonas de Disponibilidade, e construí as demais camadas por cima dela.
+
+A tabela abaixo resume como ficou o ambiente ao final desta fase.
 
 | Parâmetro | Valor |
 |---|---|
@@ -83,7 +89,7 @@ Assumi o papel de responsável pelas decisões de arquitetura em nuvem da empres
 
 ## 💼 Impacto para o Negócio
 
-Receber requisições de usuários e processá-las de forma confiável é uma necessidade comum em empresas, principalmente em sistemas legados, em tarefas que levam vários minutos para terminar ou em aplicações que exigem mais controle e customização por parte da equipe. Esta solução é relevante porque ataca três riscos que costumam preocupar o negócio: ficar fora do ar, perder dados quando uma parte falha e expor mais do que o necessário à internet.
+Receber requisições de usuários e processá-las de forma confiável é uma necessidade comum em empresas, principalmente em sistemas legados, em tarefas que levam vários minutos para terminar ou em aplicações que exigem mais controle e customização por parte da equipe. Esta solução é relevante porque ataca três riscos que costumam preocupar o negócio: ficar fora do ar, perder dados quando uma parte falha e expor mais do que o necessário à internet. Aqui olho para a solução pela lente do negócio; na seção de Arquitetura, volto a ela pela lente técnica do AWS Well-Architected Framework.
 
 | Necessidade do negócio | Como a solução atende | Impacto |
 |---|---|---|
@@ -106,6 +112,39 @@ Receber requisições de usuários e processá-las de forma confiável é uma ne
 
 *Figura: Diagrama da arquitetura desenvolvida da plataforma web resiliente de 3 camadas.*
 
+**Revisão da proposta:** a Fase 01 propunha hospedar uma aplicação web de 3 camadas (frontend, backend e banco de dados) de forma escalável, resiliente e segura, aplicando boas práticas de banco de dados, mensageria e computação. Para isso, dividi a aplicação em camadas independentes, liguei frontend e backend por uma fila em vez de uma chamada direta e deixei apenas o load balancer exposto à internet. É um desenho comum em aplicações legadas, em processamentos que levam vários minutos e em casos que exigem mais controle e customização por parte da empresa.
+
+As decisões que sustentam essa proposta:
+
+- 🔗 **Desacoplamento:** a fila SQS separa frontend e backend, então um atraso ou uma falha em uma camada não derruba a outra.
+- 🌍 **Resiliência:** instâncias distribuídas em duas Zonas de Disponibilidade mantêm a aplicação no ar se uma delas ficar indisponível.
+- 🔒 **Segurança:** instâncias em sub-redes privadas, com apenas o load balancer exposto e permissões dadas por uma role do IAM, sem chaves guardadas nas máquinas.
+- 🗄️ **Persistência:** o DynamoDB guarda os registros processados de forma durável.
+
+**Como funciona o fluxo:**
+
+1. O usuário acessa a aplicação pelo **Application Load Balancer**, o único componente exposto à internet.
+2. O ALB distribui as requisições entre as instâncias EC2 de **frontend**, que ficam em sub-redes privadas de duas Zonas de Disponibilidade.
+3. Quando o usuário envia um dado, o frontend publica uma mensagem na fila **SQS** em vez de chamar o backend diretamente (*Send Message* no diagrama).
+4. As instâncias EC2 de **backend**, também privadas e em Zonas de Disponibilidade diferentes, consultam a fila (*Receives Message*), processam cada mensagem e a retiram da fila.
+5. O backend grava o resultado no **DynamoDB**.
+6. Os **NAT Gateways**, nas sub-redes públicas e ligados ao **Internet Gateway**, dão às instâncias privadas uma saída para a internet sem permitir conexões de entrada.
+
+**Benefícios esperados pelos pilares do AWS Well-Architected Framework:**
+
+| Pilar | O que construí | Benefício esperado |
+|---|---|---|
+| 🛠️ Excelência Operacional | Scripts de inicialização nos dados do usuário das instâncias EC2 | Automatizei a instalação e a subida inicial das aplicações, mas mudanças de configuração ainda exigem ajustar os scripts nas instâncias |
+| 🔒 Segurança | Sub-redes privadas sem IP público, apenas o ALB exposto, security groups encadeados e role do IAM nas EC2 | Menor superfície de ataque e credenciais temporárias sem chaves de acesso guardadas nas máquinas (em produção, restringiria as políticas do IAM aos recursos específicos) |
+| 🛡️ Confiabilidade | Duas instâncias por camada em duas Zonas de Disponibilidade, grupo de destino com health checks e fila SQS entre frontend e backend | A aplicação mantém o atendimento se uma zona ou instância falhar, e a fila preserva as mensagens caso o backend atrase ou fique indisponível |
+| ⚡ Eficiência de Performance | Camadas desacopladas com Amazon SQS, ALB distribuindo requisições entre instâncias `t2.micro` e DynamoDB | Contribuição limitada nesta fase: o desacoplamento evita bloqueio direto do frontend e o banco é gerenciado, mas a capacidade de computação é fixa |
+| 💰 Otimização de Custos | Quatro instâncias EC2 `t2.micro` fixas (duas por camada) e serviços gerenciados (SQS e DynamoDB) | Contribuição limitada nesta fase: mantive quatro instâncias fixas o tempo todo para garantir disponibilidade multi-AZ, sem ajuste automático conforme a demanda |
+| 🌱 Sustentabilidade | Capacidade fixa em `t2.micro` com serviços gerenciados (ALB, SQS e DynamoDB) | Contribuição limitada nesta fase: os serviços gerenciados evitam servidores dedicados de fila e banco, mas as instâncias EC2 permanecem ligadas mesmo em baixa demanda |
+
+Esses benefícios são esperados e decorrem das decisões de arquitetura. A leitura pela ótica do negócio está em [💼 Impacto para o Negócio](#-impacto-para-o-negócio).
+
+**Onde a evolução começa:** essa base funcionava e é a partir dela que enxergo os pontos de evolução: tirar a URL da fila e o nome da tabela de dentro do código, reduzir o ajuste manual a cada mudança de recurso e permitir que a infraestrutura se recupere e acompanhe a demanda.
+
 ---
 
 ## ✅ Pré-requisitos
@@ -124,11 +163,11 @@ Receber requisições de usuários e processá-las de forma confiável é uma ne
 
 ## 📊 Resultado
 
-Registrei os resultados deste projeto em forma de testes e verificações, cobrindo desde o provisionamento de cada recurso até a validação do fluxo ponta a ponta, do navegador ao registro gravado no DynamoDB.
+Organizei os resultados na ordem em que validei a arquitetura: primeiro as instâncias em execução nas duas Zonas de Disponibilidade (Figura 1), depois a saúde do grupo de destino no load balancer (Figura 2), em seguida o envio pela aplicação web e o consumo na fila SQS (Figuras 3 e 4) e, por fim, os registros gravados no DynamoDB (Figura 5). Os arquivos de código e a tabela de testes completam o registro.
 
 ### 📸 Figura 1 – Instâncias EC2 em execução nas duas Zonas de Disponibilidade
 
-Nesta etapa, conferi no painel do EC2 as quatro instâncias que subi para a aplicação, filtradas pelo meu nome. Todas aparecem em execução, do tipo `t2.micro`, com as 2 verificações de status aprovadas, e dá para ver a divisão por zona: `frontend1` e `backend1` em `us-west-1a`, `frontend2` e `backend2` em `us-west-1c`.
+Tudo começa pela camada de computação. Nesta etapa, conferi no painel do EC2 as quatro instâncias que subi para a aplicação, filtradas pelo meu nome. Todas aparecem em execução, do tipo `t2.micro`, com as 2 verificações de status aprovadas, e dá para ver a divisão por zona: `frontend1` e `backend1` em `us-west-1a`, `frontend2` e `backend2` em `us-west-1c`.
 
 <div align="center"><img src="docs/images/ec2-instances.png" alt="Lista de quatro instâncias EC2 em execução, distribuídas entre as zonas us-west-1a e us-west-1c" width="800" /></div>
 
@@ -136,7 +175,7 @@ Nesta etapa, conferi no painel do EC2 as quatro instâncias que subi para a apli
 
 ### 📸 Figura 2 – Grupo de destino do frontend com os dois destinos íntegros
 
-Aqui validei a saúde da camada web. Abri o grupo de destino `grupo-frontend-lucasbarretto`, associado ao `projeto-alb-lucasbarretto`, e confirmei que as duas instâncias de frontend estavam registradas na porta 80 e com status Healthy, uma em cada AZ. O contador mostra 2 destinos íntegros e nenhum não íntegro.
+Com as instâncias no ar, segui para a conferência do balanceamento da camada web. Aqui validei a saúde da camada web. Abri o grupo de destino `grupo-frontend-lucasbarretto`, associado ao `projeto-alb-lucasbarretto`, e confirmei que as duas instâncias de frontend estavam registradas na porta 80 e com status Healthy, uma em cada AZ. O contador mostra 2 destinos íntegros e nenhum não íntegro.
 
 <div align="center"><img src="docs/images/grupo-frontend-lucasbarretto.png" alt="Detalhes do grupo de destino grupo-frontend-lucasbarretto com 2 destinos íntegros nas zonas us-west-1a e us-west-1c" width="800" /></div>
 
@@ -144,7 +183,7 @@ Aqui validei a saúde da camada web. Abri o grupo de destino `grupo-frontend-luc
 
 ### 📸 Figura 3 – Aplicação web confirmando o envio da requisição
 
-Nesta etapa, acessei a aplicação pelo nome de DNS do Application Load Balancer, digitei um texto no formulário e enviei. A página respondeu com a mensagem verde de sucesso e exibiu o identificador da requisição, o que mostra que o frontend alcançou o SQS por meio da role do IAM.
+Em seguida, testei a aplicação pelo navegador como um usuário final. Nesta etapa, acessei a aplicação pelo nome de DNS do Application Load Balancer, digitei um texto no formulário e enviei. A página respondeu com a mensagem verde de sucesso e exibiu o identificador da requisição, o que mostra que o frontend alcançou o SQS por meio da role do IAM.
 
 <div align="center"><img src="docs/images/Frontend%20Web%20Application.png" alt="Página Frontend Web Application com mensagem verde de requisição enviada com sucesso e Request ID" width="800" /></div>
 
@@ -152,7 +191,7 @@ Nesta etapa, acessei a aplicação pelo nome de DNS do Application Load Balancer
 
 ### 📸 Figura 4 – Monitoramento da fila SQS
 
-Aqui analisei a aba de monitoramento da fila `fila-registros-lucasbarretto`, uma fila do tipo Padrão com criptografia SSE-SQS. Os gráficos mostram a idade da mensagem mais antiga crescendo enquanto havia mensagem aguardando e caindo a zero em seguida, enquanto as métricas de mensagens atrasadas e não visíveis permaneceram em zero. Isso é coerente com a sequência do laboratório: enviei mensagens antes de subir o backend e, depois que as instâncias de backend entraram no ar, elas passaram a consumir a fila. O ARN e a URL da fila aparecem tarjados.
+Com o envio confirmado, acompanhei o comportamento da fila no meio do caminho. Aqui analisei a aba de monitoramento da fila `fila-registros-lucasbarretto`, uma fila do tipo Padrão com criptografia SSE-SQS. Os gráficos mostram a idade da mensagem mais antiga crescendo enquanto havia mensagem aguardando e caindo a zero em seguida, enquanto as métricas de mensagens atrasadas e não visíveis permaneceram em zero. Isso é coerente com a sequência do laboratório: enviei mensagens antes de subir o backend e, depois que as instâncias de backend entraram no ar, elas passaram a consumir a fila. O ARN e a URL da fila aparecem tarjados.
 
 <div align="center"><img src="docs/images/fila-registros-lucasbarretto.png" alt="Detalhes e aba Monitoramento da fila SQS fila-registros-lucasbarretto com gráficos de métricas" width="800" /></div>
 
@@ -160,7 +199,7 @@ Aqui analisei a aba de monitoramento da fila `fila-registros-lucasbarretto`, uma
 
 ### 📸 Figura 5 – Registros processados na tabela do DynamoDB
 
-Para fechar a validação ponta a ponta, usei a opção de explorar itens da tabela `tabela-registros-lucasbarretto` e rodei uma varredura. Ela retornou 5 itens, todos com o campo `status` igual a `processed`, junto com `requestId`, `data` e `processedAt`. O prefixo do `requestId` do terceiro item coincide com o Request ID exibido na Figura 3, o que liga o envio feito no navegador ao registro gravado pelo backend.
+Por fim, confirmei se o processamento chegou até o banco de dados. Para fechar a validação ponta a ponta, usei a opção de explorar itens da tabela `tabela-registros-lucasbarretto` e rodei uma varredura. Ela retornou 5 itens, todos com o campo `status` igual a `processed`, junto com `requestId`, `data` e `processedAt`. O prefixo do `requestId` do terceiro item coincide com o Request ID exibido na Figura 3, o que liga o envio feito no navegador ao registro gravado pelo backend.
 
 <div align="center"><img src="docs/images/tabela-registros-lucasbarretto.png" alt="Tabela tabela-registros-lucasbarretto no DynamoDB com 5 itens processados" width="800" /></div>
 
@@ -196,6 +235,8 @@ Os dois scripts que usei no campo de dados do usuário das instâncias ficam ver
 
 ## 🔍 Validação
 
+Para fechar a história, estas são as evidências de que cada camada funcionou como planejado.
+
 | Status | Item Testado | Resultado Observado |
 |---|---|---|
 | ✅ | Estado das 4 instâncias EC2 | Todas em execução, `t2.micro`, com 2/2 verificações de status aprovadas (Figura 1) |
@@ -207,9 +248,13 @@ Os dois scripts que usei no campo de dados do usuário das instâncias ficam ver
 | ✅ | Fluxo ponta a ponta | Request ID da página corresponde ao prefixo de um dos itens gravados na tabela (Figuras 3 e 5) |
 | ✅ | Isolamento de rede das instâncias | Instâncias em sub-redes privadas, sem atribuição automática de IP público, conforme as instruções do roteiro |
 
+Em conjunto, as evidências mostram o fluxo ponta a ponta funcionando: o load balancer distribui o acesso entre os frontends nas duas AZs, a fila desacopla o envio do processamento e o backend grava os registros no banco.
+
 ---
 
 ## 💡 Principais Aprendizados
+
+Construir esta base do zero consolidou o que é preciso para colocar uma aplicação web resiliente e desacoplada no ar. Estes são os principais aprendizados:
 
 - 🔗 **Desacoplamento com mensageria:** Aprendi na prática que colocar o SQS entre frontend e backend permite que cada camada falhe ou escale de forma independente, evitando o efeito dominó.
 - 🌍 **Resiliência multi-AZ:** Compreendi a importância de distribuir instâncias em Zonas de Disponibilidade diferentes e de deixar o load balancer cuidar do roteamento e da verificação de integridade.
@@ -218,6 +263,8 @@ Os dois scripts que usei no campo de dados do usuário das instâncias ficam ver
 - 🔐 **IAM Roles em vez de chaves:** Entendi que a role anexada à instância fornece credenciais temporárias e dispensa guardar Access Key e Secret Key dentro das máquinas.
 - 🗄️ **Modelagem simples no DynamoDB:** Percebi que, para este caso, bastou uma chave de partição única (`requestId`) para guardar cada requisição de forma independente.
 - 🧠 **Relevância para a prova:** Os conceitos de arquitetura multi-AZ, desacoplamento com SQS, Application Load Balancer com grupos de destino, sub-redes públicas e privadas, security groups encadeados e IAM Roles para EC2 aparecem com frequência nas questões do SAA-C03, especialmente nos cenários sobre alta disponibilidade, resiliência e segurança.
+
+Com o fluxo ponta a ponta validado e as camadas desacopladas em múltiplas Zonas de Disponibilidade, a base está pronta para a próxima etapa da série.
 
 ---
 

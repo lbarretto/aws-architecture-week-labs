@@ -40,15 +40,19 @@
 
 ## 📖 About the Project
 
-This project started as a challenge set by Escola da Nuvem during Architecture Week and is part of my preparation for the **AWS Certified Solutions Architect – Associate** certification. In it, I built a 3-tier web application (frontend, backend, and database) from scratch, designed to be scalable, resilient, and secure. I provisioned a DynamoDB table to store the records, created an Amazon SQS queue to decouple the frontend from the backend, set up the security groups and the IAM role, and launched four EC2 instances, two per tier, spread across two Availability Zones. To wrap up, I published the application behind an Application Load Balancer, which is the only component exposed to the internet. This project was developed using the `us-west-1` (N. California) region.
+This project started as a challenge set by Escola da Nuvem during Architecture Week and is part of my preparation for the **AWS Certified Solutions Architect – Associate** certification. It is the starting point of an evolution story in three phases, where I build the foundation of a resilient web application on AWS.
 
-This is the first of a series of three projects in which each day builds on the previous one, and here I laid the base that the next stages will evolve.
+**What I built:** I built a 3-tier web application (frontend, backend, and database) from scratch, provisioning a DynamoDB table to store the records, an Amazon SQS queue to separate the frontend from the backend, security groups, an IAM role, and four EC2 instances (two per tier) in private subnets across two Availability Zones, published through an internet-facing Application Load Balancer. This project was developed using the `us-west-1` (N. California) region.
+
+This is the first of a series of three projects, in which each phase builds on the previous one.
 
 > 💬 *I learned firsthand that decoupling the frontend and backend with a queue keeps a failure in one tier from taking down the other, and that spreading instances across more than one AZ keeps the application up even if a zone becomes unavailable.*
 
 ---
 
 ## 🎯 Objectives
+
+I organized the objectives in the order I built the architecture: first data and messaging, then security, next compute, and finally user delivery and validation.
 
 - 🗄️ Create a DynamoDB table to store processed requests for the long term.
 - 📨 Create a standard Amazon SQS queue to receive the requests sent by the frontend and decouple the tiers.
@@ -64,6 +68,8 @@ This is the first of a series of three projects in which each day builds on the 
 ## 🧩 Scenario
 
 I took on the role of the person responsible for cloud architecture decisions at the company. The challenge was to host a 3-tier web application that keeps working in the face of failures while keeping the exposure surface minimal. I started from an existing VPC, with public and private subnets split across two Availability Zones, and built the remaining layers on top of it.
+
+The table below summarizes how the environment looked at the end of this phase.
 
 | Parameter | Value |
 |---|---|
@@ -83,7 +89,7 @@ I took on the role of the person responsible for cloud architecture decisions at
 
 ## 💼 Business Impact
 
-Receiving user requests and processing them reliably is a common need in companies, especially in legacy systems, in tasks that take several minutes to finish, or in applications that require more control and customization by the team. This solution is relevant because it addresses three risks that usually worry the business: going offline, losing data when one part fails, and exposing more than necessary to the internet.
+Receiving user requests and processing them reliably is a common need in companies, especially in legacy systems, in tasks that take several minutes to finish, or in applications that require more control and customization by the team. This solution is relevant because it addresses three risks that usually worry the business: going offline, losing data when one part fails, and exposing more than necessary to the internet. Here I look at the solution through the business lens; in the Architecture section, I come back to it through the technical lens of the AWS Well-Architected Framework.
 
 | Business need | How the solution addresses it | Impact |
 |---|---|---|
@@ -106,6 +112,39 @@ Receiving user requests and processing them reliably is a common need in compani
 
 *Figure: Developed architecture diagram of the resilient 3-tier web platform.*
 
+**Review of the proposal:** Phase 01 proposed hosting a 3-tier web application (frontend, backend, and database) in a scalable, resilient, and secure way, applying good practices for database, messaging, and compute. To do that, I split the application into independent tiers, connected the frontend and backend through a queue instead of a direct call, and left only the load balancer exposed to the internet. It is a common design for legacy applications, for processing that takes several minutes, and for cases that require more control and customization by the company.
+
+The decisions that support this proposal:
+
+- 🔗 **Decoupling:** the SQS queue separates the frontend from the backend, so a delay or failure in one tier does not take down the other.
+- 🌍 **Resilience:** instances spread across two Availability Zones keep the application up if one of them becomes unavailable.
+- 🔒 **Security:** instances in private subnets, with only the load balancer exposed and permissions granted by an IAM role, with no keys stored on the machines.
+- 🗄️ **Persistence:** DynamoDB stores the processed records durably.
+
+**How the flow works:**
+
+1. The user reaches the application through the **Application Load Balancer**, the only component exposed to the internet.
+2. The ALB distributes requests across the **frontend** EC2 instances, which sit in private subnets across two Availability Zones.
+3. When the user submits data, the frontend publishes a message to the **SQS** queue instead of calling the backend directly (*Send Message* in the diagram).
+4. The **backend** EC2 instances, also private and in different Availability Zones, poll the queue (*Receives Message*), process each message, and remove it from the queue.
+5. The backend writes the result to **DynamoDB**.
+6. The **NAT Gateways**, in the public subnets and connected to the **Internet Gateway**, give the private instances a way out to the internet without allowing inbound connections.
+
+**Expected benefits by AWS Well-Architected Framework pillar:**
+
+| Pillar | What I built | Expected benefit |
+|---|---|---|
+| 🛠️ Operational Excellence | Startup scripts in the EC2 instances' user data | I automated the initial setup and startup of the applications, though configuration changes still require adjusting the scripts on the instances |
+| 🔒 Security | Private subnets with no public IP, only the ALB exposed, chained security groups, and an IAM role on the EC2 instances | Smaller attack surface and temporary credentials with no access keys stored on the machines (in production, I would restrict the IAM policies to specific resources) |
+| 🛡️ Reliability | Two instances per tier across two Availability Zones, target group with health checks, and an SQS queue between frontend and backend | The application keeps serving requests if a zone or instance fails, and the queue preserves messages if the backend slows down or goes offline |
+| ⚡ Performance Efficiency | Decoupled tiers with Amazon SQS, ALB distributing requests across `t2.micro` instances, and DynamoDB | Limited contribution in this phase: decoupling avoids directly blocking the frontend and the database is managed, but compute capacity is fixed |
+| 💰 Cost Optimization | Four fixed `t2.micro` EC2 instances (two per tier) and managed services (SQS and DynamoDB) | Limited contribution in this phase: I kept four fixed instances running at all times to ensure multi-AZ availability, without adjusting capacity to demand |
+| 🌱 Sustainability | Fixed `t2.micro` capacity with managed services (ALB, SQS, and DynamoDB) | Limited contribution in this phase: managed services avoid dedicated queue and database servers, while the EC2 instances stay running even during low demand |
+
+These benefits are expected and follow from the architecture decisions. The business view is in [💼 Business Impact](#-business-impact).
+
+**Where the evolution begins:** this base worked, and it is from it that I see the points of evolution: taking the queue URL and the table name out of the code, reducing manual adjustments on each resource change, and letting the infrastructure recover and follow demand.
+
 ---
 
 ## ✅ Prerequisites
@@ -124,11 +163,11 @@ Receiving user requests and processing them reliably is a common need in compani
 
 ## 📊 Results
 
-I recorded the results of this project as tests and checks, covering everything from provisioning each resource to validating the end-to-end flow, from the browser to the record written in DynamoDB.
+I organized the results in the order I validated the architecture: first the instances running across both Availability Zones (Figure 1), then the health of the target group on the load balancer (Figure 2), next the submission through the web application and the SQS queue consumption (Figures 3 and 4), and finally the records written in DynamoDB (Figure 5). The code files and the test table complete the record.
 
 ### 📸 Figure 1 – EC2 instances running across the two Availability Zones
 
-In this step, I checked the EC2 console for the four instances I launched for the application, filtered by my name. All of them show as running, of type `t2.micro`, with 2/2 status checks passed, and the zone split is visible: `frontend1` and `backend1` in `us-west-1a`, `frontend2` and `backend2` in `us-west-1c`.
+Everything starts with the compute layer. In this step, I checked the EC2 console for the four instances I launched for the application, filtered by my name. All of them show as running, of type `t2.micro`, with 2/2 status checks passed, and the zone split is visible: `frontend1` and `backend1` in `us-west-1a`, `frontend2` and `backend2` in `us-west-1c`.
 
 <div align="center"><img src="docs/images/ec2-instances.png" alt="List of four running EC2 instances spread across the us-west-1a and us-west-1c zones" width="800" /></div>
 
@@ -136,7 +175,7 @@ In this step, I checked the EC2 console for the four instances I launched for th
 
 ### 📸 Figure 2 – Frontend target group with both targets healthy
 
-Here I validated the health of the web tier. I opened the `grupo-frontend-lucasbarretto` target group, associated with `projeto-alb-lucasbarretto`, and confirmed that both frontend instances were registered on port 80 and reporting Healthy, one in each AZ. The counters show 2 healthy targets and none unhealthy.
+With the instances up, I moved on to checking the web tier's load balancing. Here I validated the health of the web tier. I opened the `grupo-frontend-lucasbarretto` target group, associated with `projeto-alb-lucasbarretto`, and confirmed that both frontend instances were registered on port 80 and reporting Healthy, one in each AZ. The counters show 2 healthy targets and none unhealthy.
 
 <div align="center"><img src="docs/images/grupo-frontend-lucasbarretto.png" alt="Details of the grupo-frontend-lucasbarretto target group with 2 healthy targets in the us-west-1a and us-west-1c zones" width="800" /></div>
 
@@ -144,7 +183,7 @@ Here I validated the health of the web tier. I opened the `grupo-frontend-lucasb
 
 ### 📸 Figure 3 – Web application confirming the request submission
 
-In this step, I opened the application through the Application Load Balancer's DNS name, typed some text into the form, and submitted it. The page answered with the green success message and displayed the request identifier, which shows the frontend reached SQS through the IAM role.
+Next, I tested the application through the browser like an end user. In this step, I opened the application through the Application Load Balancer's DNS name, typed some text into the form, and submitted it. The page answered with the green success message and displayed the request identifier, which shows the frontend reached SQS through the IAM role.
 
 <div align="center"><img src="docs/images/Frontend%20Web%20Application.png" alt="Frontend Web Application page with a green message confirming the request was submitted, including the Request ID" width="800" /></div>
 
@@ -152,7 +191,7 @@ In this step, I opened the application through the Application Load Balancer's D
 
 ### 📸 Figure 4 – SQS queue monitoring
 
-Here I analyzed the monitoring tab of the `fila-registros-lucasbarretto` queue, a Standard queue with SSE-SQS encryption. The charts show the age of the oldest message growing while a message was waiting and then dropping to zero, while the delayed and not-visible message metrics stayed at zero. This is consistent with the lab sequence: I sent messages before bringing up the backend and, once the backend instances came online, they started consuming the queue. The queue ARN and URL are redacted.
+With the submission confirmed, I followed how the queue behaved along the way. Here I analyzed the monitoring tab of the `fila-registros-lucasbarretto` queue, a Standard queue with SSE-SQS encryption. The charts show the age of the oldest message growing while a message was waiting and then dropping to zero, while the delayed and not-visible message metrics stayed at zero. This is consistent with the lab sequence: I sent messages before bringing up the backend and, once the backend instances came online, they started consuming the queue. The queue ARN and URL are redacted.
 
 <div align="center"><img src="docs/images/fila-registros-lucasbarretto.png" alt="Details and Monitoring tab of the fila-registros-lucasbarretto SQS queue with metric charts" width="800" /></div>
 
@@ -160,7 +199,7 @@ Here I analyzed the monitoring tab of the `fila-registros-lucasbarretto` queue, 
 
 ### 📸 Figure 5 – Processed records in the DynamoDB table
 
-To close the end-to-end validation, I used the explore items option on the `tabela-registros-lucasbarretto` table and ran a scan. It returned 5 items, all with the `status` field set to `processed`, along with `requestId`, `data`, and `processedAt`. The `requestId` prefix of the third item matches the Request ID shown in Figure 3, which ties the submission made in the browser to the record written by the backend.
+Finally, I confirmed whether the processing reached the database. To close the end-to-end validation, I used the explore items option on the `tabela-registros-lucasbarretto` table and ran a scan. It returned 5 items, all with the `status` field set to `processed`, along with `requestId`, `data`, and `processedAt`. The `requestId` prefix of the third item matches the Request ID shown in Figure 3, which ties the submission made in the browser to the record written by the backend.
 
 <div align="center"><img src="docs/images/tabela-registros-lucasbarretto.png" alt="tabela-registros-lucasbarretto table in DynamoDB with 5 processed items" width="800" /></div>
 
@@ -196,6 +235,8 @@ The two scripts I used in the user data field of the instances are versioned in 
 
 ## 🔍 Validation
 
+To close the story, here is the evidence that each tier worked as planned.
+
 | Status | Item Tested | Observed Result |
 |---|---|---|
 | ✅ | State of the 4 EC2 instances | All running, `t2.micro`, with 2/2 status checks passed (Figure 1) |
@@ -207,9 +248,13 @@ The two scripts I used in the user data field of the instances are versioned in 
 | ✅ | End-to-end flow | Request ID on the page matches the prefix of one of the items stored in the table (Figures 3 and 5) |
 | ✅ | Network isolation of the instances | Instances in private subnets with no automatic public IP assignment, as the lab guide instructs |
 
+Taken together, the evidence shows the end-to-end flow working: the load balancer distributes access across the frontends in both AZs, the queue decouples submission from processing, and the backend writes the records to the database.
+
 ---
 
 ## 💡 Key Takeaways
+
+Building this foundation from scratch consolidated what it takes to get a resilient, decoupled web application up and running. These are the main takeaways:
 
 - 🔗 **Decoupling with messaging:** I learned firsthand that placing SQS between the frontend and backend lets each tier fail or scale independently, avoiding a domino effect.
 - 🌍 **Multi-AZ resilience:** I understood the importance of spreading instances across different Availability Zones and letting the load balancer handle routing and health checks.
@@ -218,6 +263,8 @@ The two scripts I used in the user data field of the instances are versioned in 
 - 🔐 **IAM roles instead of keys:** I understood that the role attached to the instance provides temporary credentials and removes the need to store an Access Key and Secret Key on the machines.
 - 🗄️ **Simple DynamoDB modeling:** I noticed that, for this case, a single partition key (`requestId`) was enough to store each request independently.
 - 🧠 **Relevance for the exam:** The concepts of multi-AZ architecture, decoupling with SQS, Application Load Balancer with target groups, public and private subnets, chained security groups, and IAM roles for EC2 come up often in SAA-C03 questions, especially in high availability, resilience, and security scenarios.
+
+With the end-to-end flow validated and the tiers decoupled across multiple Availability Zones, the foundation is ready for the next stage of the series.
 
 ---
 

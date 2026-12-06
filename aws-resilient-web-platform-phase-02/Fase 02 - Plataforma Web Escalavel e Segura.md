@@ -1,6 +1,6 @@
 <h1 align="center">🏗️ Fase 02 – Plataforma Web Escalável e Segura</h1>
 
-<div align="center"><img src="docs/images/cover_pt1.png" alt="Capa da Fase 02 – Plataforma Web Escalável e Segura" width="1000" /></div>
+<div align="center"><img src="docs/images/cover_pt2.png" alt="Capa da Fase 02 – Plataforma Web Escalável e Segura" width="1000" /></div>
 
 <p align="center"><strong>Auto Scaling, CloudFront, Parameter Store, Session Manager e DLQ sobre a arquitetura de 3 camadas da Fase 01</strong></p>
 
@@ -40,19 +40,21 @@
 
 ## 📖 Sobre o Projeto
 
-Este projeto nasceu de um desafio proposto pela Escola da Nuvem durante a Semana de Arquitetura e faz parte da minha preparação para a certificação **AWS Certified Solutions Architect – Associate**. Ele é a continuação direta da Fase 01 e tem um objetivo claro: deixar a infraestrutura mais robusta.
+Este projeto nasceu de um desafio proposto pela Escola da Nuvem durante a Semana de Arquitetura e faz parte da minha preparação para a certificação **AWS Certified Solutions Architect – Associate**. Ele é a continuação direta da Fase 01 e conta uma história de evolução: sair de uma aplicação que funciona para uma plataforma que se sustenta com menos esforço manual.
 
-**Recapitulando a Fase 01:** montei uma aplicação web de 3 camadas com uma tabela no DynamoDB, uma fila no Amazon SQS separando o frontend do backend, grupos de segurança, uma role do IAM e quatro instâncias EC2 (duas por camada) em sub-redes privadas de duas Zonas de Disponibilidade, publicadas por meio de um Application Load Balancer. A aplicação funcionava, mas ainda tinha três fragilidades: a URL da fila e o nome da tabela estavam escritos dentro do código, qualquer mudança de recurso exigia ajustar manualmente cada instância e uma instância que ficasse indisponível não se recuperava sozinha.
+**De onde parti (Fase 01):** montei uma aplicação web de 3 camadas com uma tabela no DynamoDB, uma fila no Amazon SQS separando o frontend do backend, grupos de segurança, uma role do IAM e quatro instâncias EC2 (duas por camada) em sub-redes privadas de duas Zonas de Disponibilidade, publicadas por meio de um Application Load Balancer. Ela já entregava o essencial e, ao revisá-la, enxerguei três pontos de evolução: a URL da fila e o nome da tabela estavam escritos dentro do código, qualquer mudança de recurso exigia ajustar manualmente cada instância e uma instância que ficasse indisponível não se recuperava sozinha.
 
-**O que fiz nesta Fase 02:** centralizei as configurações no Parameter Store, ajustei a role do IAM para ler esses parâmetros e permitir acesso remoto pelo Session Manager (sem abrir SSH), atualizei o código do frontend e do backend, substituí as instâncias fixas por Launch Templates e Auto Scaling Groups, coloquei o CloudFront na frente do load balancer e adicionei uma Dead-Letter Queue à fila principal. Este projeto foi desenvolvido usando a região `us-west-1` (Norte da Califórnia).
+**Para onde fui (Fase 02):** centralizei as configurações no Parameter Store, ajustei a role do IAM para ler esses parâmetros e permitir acesso remoto pelo Session Manager (sem abrir SSH), atualizei o código do frontend e do backend, substituí as instâncias fixas por Launch Templates e Auto Scaling Groups, coloquei o CloudFront na frente do load balancer e adicionei uma Dead-Letter Queue à fila principal. Este projeto foi desenvolvido usando a região `us-west-1` (Norte da Califórnia).
 
-Este é o segundo de uma série de três projetos, em que cada fase complementa a anterior.
+Este é o segundo de uma série de três projetos, em que cada fase complementa a anterior, e a Fase 03 dá continuidade a essa evolução.
 
-> 💬 *Aprendi na prática que tirar as configurações do código e deixar a infraestrutura se recuperar e escalar sozinha reduz o trabalho manual e o risco de falha humana, além de deixar a arquitetura pronta para crescer.*
+> 💬 *Aprendi na prática que uma arquitetura madura não é a que nunca falha, e sim a que permite mudar a configuração, se recuperar de falhas e acompanhar a demanda sem depender de trabalho manual.*
 
 ---
 
 ## 🎯 Objetivos
+
+Organizei os objetivos na ordem em que a história se desenrola: primeiro tirar a configuração do código e proteger o acesso, depois dar elasticidade e capacidade de recuperação à aplicação e, por fim, melhorar a entrega aos usuários e o tratamento de falhas.
 
 - 🧰 Centralizar a região, a URL da fila SQS e o nome da tabela do DynamoDB no Parameter Store, tirando essas informações do código.
 - 🔐 Atualizar a role do IAM para permitir a leitura dos parâmetros e o acesso remoto pelo Session Manager, sem abrir a porta SSH.
@@ -68,7 +70,9 @@ Este é o segundo de uma série de três projetos, em que cada fase complementa 
 
 ## 🧩 Cenário
 
-Continuei no papel de responsável pelas decisões de arquitetura em nuvem da empresa. A aplicação da Fase 01 estava no ar, mas ainda não era robusta o suficiente: tinha informações de configuração fixas no código, dependia de instâncias que não se recuperavam sozinhas e não conseguia acompanhar variações de demanda. O desafio desta fase foi resolver esses pontos sem refazer o que já funcionava, apenas evoluindo a arquitetura existente.
+Continuei no papel de responsável pelas decisões de arquitetura em nuvem da empresa. A aplicação da Fase 01 estava no ar e cumprindo o seu papel. A ideia desta segunda fase é ampliar o escopo do projeto, adicionando novas ferramentas da AWS (Parameter Store, Session Manager, Launch Templates, Auto Scaling, CloudFront e Dead-Letter Queue) a fim de deixar a plataforma mais segura, escalável e fácil de manter: tirar as configurações fixas do código, permitir que a infraestrutura se recupere e acompanhe a demanda e melhorar a forma como os usuários chegam à aplicação. Em vez de refazer o que já funcionava, evoluí a arquitetura existente.
+
+A tabela abaixo resume como ficou o ambiente ao final desta fase.
 
 | Parâmetro | Valor |
 |---|---|
@@ -87,7 +91,7 @@ Continuei no papel de responsável pelas decisões de arquitetura em nuvem da em
 
 ## 💼 Impacto para o Negócio
 
-A Fase 01 entregou uma aplicação que funciona. A Fase 02 a transforma em uma aplicação que a empresa consegue manter, escalar e proteger com menos esforço. Para a empresa, isso significa menos intervenção manual quando algo muda ou falha, custo mais alinhado à demanda real e uma porta de entrada mais segura para os usuários.
+A Fase 01 entregou uma aplicação que funciona. A Fase 02 a transforma em uma aplicação que a empresa consegue manter, escalar e proteger com menos esforço. Para a empresa, isso significa menos intervenção manual quando algo muda ou falha, custo mais alinhado à demanda real e uma porta de entrada mais segura para os usuários. Aqui olho essas melhorias pela lente do negócio; na seção de Arquitetura, volto a elas pela lente técnica do AWS Well-Architected Framework.
 
 ### Benefícios em relação à Fase 01
 
@@ -105,9 +109,12 @@ A Fase 01 entregou uma aplicação que funciona. A Fase 02 a transforma em uma a
 
 A principal razão é que elas reduzem o trabalho manual e a dependência de pessoas para manter o ambiente de pé. Uma configuração que muda em um único lugar, instâncias que se substituem sozinhas e uma capacidade que acompanha a demanda diminuem o risco de erro humano e o tempo de indisponibilidade. Do ponto de vista de segurança, trocar o acesso por chave e porta aberta pelo Session Manager e colocar o CloudFront na frente da aplicação reduz a exposição. E, do ponto de vista de continuidade, a DLQ garante que uma mensagem com problema não se perca. Todas essas melhorias usam serviços gerenciados da AWS, então a equipe gasta menos tempo operando infraestrutura e mais tempo evoluindo a aplicação.
 
+
 ---
 
 ## 🏗️ Arquitetura
+
+Colocar as duas versões lado a lado conta bem a história desta fase: o fluxo principal continua o mesmo, e o que muda são as camadas que acrescentei ao redor dele.
 
 ### Arquitetura da Fase 01
 
@@ -115,11 +122,67 @@ A principal razão é que elas reduzem o trabalho manual e a dependência de pes
 
 *Figura: Diagrama da arquitetura desenvolvida na Fase 01 da plataforma web resiliente de 3 camadas.*
 
+**Revisão da proposta:** a Fase 01 propunha hospedar uma aplicação web de 3 camadas (frontend, backend e banco de dados) de forma escalável, resiliente e segura, aplicando boas práticas de banco de dados, mensageria e computação. Para isso, dividi a aplicação em camadas independentes, liguei frontend e backend por uma fila em vez de uma chamada direta e deixei apenas o load balancer exposto à internet. É um desenho comum em aplicações legadas, em processamentos que levam vários minutos e em casos que exigem mais controle e customização por parte da empresa.
+
+As decisões que sustentam essa proposta:
+
+- 🔗 **Desacoplamento:** a fila SQS separa frontend e backend, então um atraso ou uma falha em uma camada não derruba a outra.
+- 🌍 **Resiliência:** instâncias distribuídas em duas Zonas de Disponibilidade mantêm a aplicação no ar se uma delas ficar indisponível.
+- 🔒 **Segurança:** instâncias em sub-redes privadas, com apenas o load balancer exposto e permissões dadas por uma role do IAM, sem chaves guardadas nas máquinas.
+- 🗄️ **Persistência:** o DynamoDB guarda os registros processados de forma durável.
+
+**Como funciona o fluxo:**
+
+1. O usuário acessa a aplicação pelo **Application Load Balancer**, o único componente exposto à internet.
+2. O ALB distribui as requisições entre as instâncias EC2 de **frontend**, que ficam em sub-redes privadas de duas Zonas de Disponibilidade.
+3. Quando o usuário envia um dado, o frontend não chama o backend diretamente: ele publica uma mensagem na fila **SQS** (*Send Message* no diagrama).
+4. As instâncias EC2 de **backend**, também privadas e em Zonas de Disponibilidade diferentes, consultam a fila (*Receives Message*), processam cada mensagem e a retiram da fila.
+5. O backend grava o resultado no **DynamoDB**.
+6. Os **NAT Gateways**, nas sub-redes públicas e ligados ao **Internet Gateway**, dão às instâncias privadas uma saída para a internet sem permitir conexões de entrada.
+
+**Onde a evolução começa:** essa base funcionava e é a partir dela que enxergo as oportunidades da Fase 02: tirar as configurações fixas do código, deixar a infraestrutura se recuperar e acompanhar a demanda e melhorar a forma como os usuários chegam à aplicação.
+
 ### Arquitetura da Fase 02 (Nova Versão)
 
 <div align="center"><img src="docs/images/proj2_EN.drawio.png" alt="Diagrama da arquitetura desenvolvida na Fase 02, com CloudFront, Application Load Balancer, Auto Scaling Groups de frontend e backend, SQS com Dead-Letter Queue, DynamoDB, Session Manager e Parameter Store" width="1000" /></div>
 
 *Figura: Diagrama da nova versão da arquitetura, desenvolvida na Fase 02 da plataforma web.*
+
+**A ideia por trás:** manter o fluxo principal da Fase 01 intacto e acrescentar camadas ao redor dele, cada uma respondendo a um dos pontos de evolução identificados.
+
+**O que acrescentei em relação à Fase 01:**
+
+| Novo componente | Onde aparece no diagrama | O que ele acrescenta |
+|---|---|---|
+| **CloudFront** | À esquerda do ALB, entre os usuários e o load balancer | Nova porta de entrada, com HTTPS entre o usuário e o CloudFront |
+| **Launch Templates e Auto Scaling Groups** | Caixas laranja tracejadas ao redor do frontend e do backend | Instâncias padronizadas, substituição automática e escala por CPU entre 1 e 2 instâncias por camada |
+| **Dead-Letter Queue** | Acima da fila SQS | Destino das mensagens que falham após 3 recebimentos, com retenção de 14 dias |
+| **Parameter Store** | Parte de baixo do diagrama | Região, URL da fila e nome da tabela guardados fora do código |
+| **Session Manager** | Parte de baixo do diagrama | Acesso às instâncias sem SSH, autenticado por IAM |
+
+**Como o fluxo funciona agora** (as novidades estão em negrito):
+
+1. O usuário acessa a aplicação pelo **CloudFront**, que encaminha as requisições ao Application Load Balancer. A seta de duas pontas no diagrama representa a ida do pedido e a volta da resposta.
+2. O ALB distribui o tráfego entre as instâncias de frontend, agora gerenciadas por um **Auto Scaling Group** que atravessa as duas Zonas de Disponibilidade.
+3. O frontend publica a mensagem na fila SQS, como na Fase 01.
+4. As instâncias de backend, também em um **Auto Scaling Group**, consultam a fila, processam as mensagens e gravam o resultado no DynamoDB.
+5. Se uma mensagem falha repetidamente (após 3 recebimentos), a SQS a envia para a **Dead-Letter Queue** em vez de deixá-la voltando à fila principal.
+6. As aplicações leem a região, a URL da fila e o nome da tabela no **Parameter Store**, e o **Session Manager** permite administrar as instâncias sem abrir SSH.
+
+O que não mudou: a fila SQS, o DynamoDB, as sub-redes públicas e privadas, os NAT Gateways e o Internet Gateway continuam como na Fase 01.
+
+**Benefícios esperados pelos pilares do AWS Well-Architected Framework:**
+
+| Pilar | O que acrescentei | Benefício esperado em relação à Fase 01 |
+|---|---|---|
+| 🛠️ Excelência Operacional | Parameter Store, Launch Templates e Session Manager | Configuração alterada em um só lugar, instâncias sempre criadas do mesmo jeito e administração sem SSH, com menos trabalho manual e menos chance de erro humano |
+| 🔒 Segurança | Session Manager e CloudFront com HTTPS | Administração sem porta 22 aberta nem chaves, com acesso controlado por IAM, e conexão cifrada entre o usuário e o CloudFront |
+| 🛡️ Confiabilidade | Auto Scaling Groups em duas Zonas de Disponibilidade e Dead-Letter Queue | Instâncias com problema são substituídas automaticamente e as mensagens que falham ficam guardadas em vez de se perderem |
+| ⚡ Eficiência de Performance | CloudFront e escala automática por CPU | Conteúdo entregue por pontos de presença mais próximos do usuário e capacidade que acompanha o uso de CPU |
+| 💰 Otimização de Custos | Escala automática entre 1 e 2 instâncias por camada | Em vez de duas instâncias fixas por camada, a base passa a ser uma instância, com a segunda entrando só quando a carga pede |
+| 🌱 Sustentabilidade | Escala automática | Menos recursos ociosos quando a demanda cai, uma contribuição indireta desta fase |
+
+Esses benefícios são esperados e decorrem das decisões de arquitetura. A leitura pela ótica do negócio está em [💼 Impacto para o Negócio](#-impacto-para-o-negócio).
 
 ---
 
@@ -138,11 +201,11 @@ A principal razão é que elas reduzem o trabalho manual e a dependência de pes
 
 ## 📊 Resultado
 
-Registrei os resultados desta fase em figuras, arquivos de código e uma tabela de testes, cobrindo desde a centralização das configurações até a criação dos Auto Scaling Groups e da distribuição do CloudFront.
+Organizei os resultados na ordem em que a fase aconteceu: primeiro a configuração saiu do código (Figuras 1 e 2), depois confirmei que o fluxo continuava funcionando (Figuras 3 e 4), em seguida deixei as camadas elásticas e capazes de se recuperar (Figuras 5 e 6) e, por fim, coloquei o CloudFront na entrada (Figura 7). Os arquivos de código e a tabela de testes completam o registro.
 
 ### 📸 Figura 1 – Parâmetros criados no Parameter Store
 
-Nesta etapa, abri o Parameter Store e filtrei a listagem pelo meu nome para conferir os três parâmetros que criei. Todos são do tipo String, no nível Padrão, e seguem o caminho `/projeto/lucasbarretto/`: `dynamodb/table-name`, `region` e `sqs/queue-url`. A listagem mostra só os nomes e as datas de modificação, então os valores, que incluem a URL da fila, não aparecem.
+Tudo começa pela configuração. Nesta etapa, abri o Parameter Store e filtrei a listagem pelo meu nome para conferir os três parâmetros que criei. Todos são do tipo String, no nível Padrão, e seguem o caminho `/projeto/lucasbarretto/`: `dynamodb/table-name`, `region` e `sqs/queue-url`. A listagem mostra só os nomes e as datas de modificação, então os valores, que incluem a URL da fila, não aparecem.
 
 <div align="center"><img src="docs/images/parameters.png" alt="Parameter Store com três parâmetros do tipo String sob o caminho /projeto/lucasbarretto" width="800" /></div>
 
@@ -150,7 +213,7 @@ Nesta etapa, abri o Parameter Store e filtrei a listagem pelo meu nome para conf
 
 ### 📸 Figura 2 – Aplicação web com o código atualizado
 
-Com o frontend rodando o código atualizado, que busca a região e a URL da fila no Parameter Store, enviei uma requisição pelo formulário. A página respondeu com a mensagem verde de sucesso e o texto mudou em relação à Fase 01: em vez de "Request ID", agora aparece apenas "ID" seguido do identificador, que é o formato do código novo. Isso indica que a versão atualizada do frontend subiu e conseguiu ler os parâmetros.
+Com os parâmetros no lugar, a pergunta seguinte era se a aplicação os usava. Com o frontend rodando o código atualizado, que busca a região e a URL da fila no Parameter Store, enviei uma requisição pelo formulário. A página respondeu com a mensagem verde de sucesso e o texto mudou em relação à Fase 01: em vez de "Request ID", agora aparece apenas "ID" seguido do identificador, que é o formato do código novo. Isso indica que a versão atualizada do frontend subiu e conseguiu ler os parâmetros.
 
 <div align="center"><img src="docs/images/frontend-test.png" alt="Página Frontend Web Application com mensagem verde de sucesso exibindo o ID da requisição no novo formato" width="800" /></div>
 
@@ -158,7 +221,7 @@ Com o frontend rodando o código atualizado, que busca a região e a URL da fila
 
 ### 📸 Figura 3 – Registros processados na tabela do DynamoDB
 
-Aqui conferi a tabela `tabela-registros-lucasbarretto` com a opção de explorar itens. A varredura retornou 6 itens, todos com `status` igual a `processed`. Cinco deles são os registros da Fase 01 e o sexto, com o texto "Say My Name" e `processedAt` em 04/12/2026 (UTC), é posterior aos demais, o que mostra que o backend continua gravando novos registros.
+O fluxo precisava chegar até o banco, então conferi a tabela `tabela-registros-lucasbarretto` com a opção de explorar itens. A varredura retornou 6 itens, todos com `status` igual a `processed`. Cinco deles são os registros da Fase 01 e o sexto, com o texto "Say My Name" e `processedAt` em 04/12/2026 (UTC), é posterior aos demais, o que mostra que o backend continua gravando novos registros.
 
 <div align="center"><img src="docs/images/dynamodb.png" alt="Tabela tabela-registros-lucasbarretto no DynamoDB com 6 itens processados" width="800" /></div>
 
@@ -166,7 +229,7 @@ Aqui conferi a tabela `tabela-registros-lucasbarretto` com a opção de explorar
 
 ### 📸 Figura 4 – Monitoramento da fila SQS
 
-Na aba de monitoramento da fila principal, os gráficos mostram uma mensagem enviada, uma recebida e uma excluída no período, enquanto a idade da mensagem mais antiga e as métricas de mensagens atrasadas, não visíveis e visíveis ficaram em zero. Ou seja, o backend consumiu a mensagem logo depois de ela chegar, sem formar fila de espera. O tamanho da mensagem enviada aparece como 125 bytes, e a métrica de recebimentos vazios oscila pouco, o que é coerente com os workers do backend consultando a fila continuamente.
+A fila conta a outra metade do caminho. Na aba de monitoramento da fila principal, os gráficos mostram uma mensagem enviada, uma recebida e uma excluída no período, enquanto a idade da mensagem mais antiga e as métricas de mensagens atrasadas, não visíveis e visíveis ficaram em zero. Ou seja, o backend consumiu a mensagem logo depois de ela chegar, sem formar fila de espera. O tamanho da mensagem enviada aparece como 125 bytes, e a métrica de recebimentos vazios oscila pouco, o que é coerente com os workers do backend consultando a fila continuamente.
 
 <div align="center"><img src="docs/images/sqs.png" alt="Gráficos de monitoramento da fila SQS com mensagens enviadas, recebidas e excluídas" width="800" /></div>
 
@@ -174,7 +237,7 @@ Na aba de monitoramento da fila principal, os gráficos mostram uma mensagem env
 
 ### 📸 Figura 5 – Auto Scaling Group do frontend
 
-Nesta etapa, abri o Auto Scaling Group `asg-frontend-lucasbarretto` e conferi a visão geral: capacidade desejada 1, limites de escala de 1 a 2 e status "Na capacidade desejada". O modelo de execução é o `Frontend-lucasbarretto` (versão Default, `t2.micro`) e o grupo cobre duas sub-redes, uma em `us-west-1a` e outra em `us-west-1c`, com distribuição em melhor esforço equilibrado. O ARN do grupo e o campo Proprietário aparecem tarjados.
+Com o fluxo validado, passei para a elasticidade. Nesta etapa, abri o Auto Scaling Group `asg-frontend-lucasbarretto` e conferi a visão geral: capacidade desejada 1, limites de escala de 1 a 2 e status "Na capacidade desejada". O modelo de execução é o `Frontend-lucasbarretto` (versão Default, `t2.micro`) e o grupo cobre duas sub-redes, uma em `us-west-1a` e outra em `us-west-1c`, com distribuição em melhor esforço equilibrado. O ARN do grupo e o campo Proprietário aparecem tarjados.
 
 <div align="center"><img src="docs/images/asg-frontend-lucasbarretto.png" alt="Detalhes do Auto Scaling Group asg-frontend-lucasbarretto com capacidade desejada 1 e limites de 1 a 2" width="800" /></div>
 
@@ -190,7 +253,7 @@ Fiz a mesma conferência no Auto Scaling Group `asg-backend-lucasbarretto`. Ele 
 
 ### 📸 Figura 7 – Distribuição do CloudFront
 
-Aqui validei a distribuição `CloudFront-lucasbarretto`. A tela geral mostra o plano Pay-as-you-go, a descrição "Single website or app", a classe de preço que usa todas as edge locations e o suporte às versões HTTP/2, HTTP/1.1 e HTTP/1.0, com os logs desativados. O nome de domínio da distribuição aparece na parte superior e o ARN está tarjado. A origem no Application Load Balancer vem das opções que escolhi na criação e não aparece nesta tela.
+Por fim, a porta de entrada. Aqui validei a distribuição `CloudFront-lucasbarretto`. A tela geral mostra o plano Pay-as-you-go, a descrição "Single website or app", a classe de preço que usa todas as edge locations e o suporte às versões HTTP/2, HTTP/1.1 e HTTP/1.0, com os logs desativados. O nome de domínio da distribuição aparece na parte superior e o ARN está tarjado. A origem no Application Load Balancer vem das opções que escolhi na criação e não aparece nesta tela.
 
 <div align="center"><img src="docs/images/cloudfront.png" alt="Detalhes da distribuição CloudFront-lucasbarretto no plano Pay-as-you-go" width="800" /></div>
 
@@ -228,6 +291,8 @@ Os arquivos que usei para atualizar as aplicações e para montar os modelos de 
 
 ## 🔍 Validação
 
+Para fechar a história, estas são as evidências de que as novas camadas funcionam e de que o fluxo da Fase 01 continua intacto.
+
 | Status | Item Testado | Resultado Observado |
 |---|---|---|
 | ✅ | Parâmetros no Parameter Store | Três parâmetros String no nível Padrão sob `/projeto/lucasbarretto/` (Figura 1) |
@@ -238,9 +303,13 @@ Os arquivos que usei para atualizar as aplicações e para montar os modelos de 
 | ✅ | Auto Scaling Group do backend | Capacidade desejada 1, limites de 1 a 2, status "Na capacidade desejada" e duas sub-redes (Figura 6) |
 | ✅ | Distribuição do CloudFront | Distribuição `CloudFront-lucasbarretto` criada, no plano Pay-as-you-go (Figura 7) |
 
+Em conjunto, as evidências mostram que acrescentei as novas camadas sem quebrar o que já funcionava: a aplicação segue recebendo requisições, a fila segue desacoplando frontend e backend e o banco segue recebendo os registros.
+
 ---
 
 ## 💡 Principais Aprendizados
+
+Se a Fase 01 me ensinou a construir uma aplicação resiliente, a Fase 02 me ensinou a mantê-la com menos esforço manual. Estes são os principais aprendizados:
 
 - 🧰 **Configuração fora do código:** Aprendi na prática que o Parameter Store permite guardar região, URL da fila e nome da tabela em um só lugar, o que evita editar o código de cada instância a cada mudança.
 - 🔑 **SecureString para o que é sensível:** Compreendi que o tipo String atende bem quando os valores não são segredos, e que dados sensíveis, como senhas, devem usar SecureString com criptografia do KMS.
@@ -250,6 +319,8 @@ Os arquivos que usei para atualizar as aplicações e para montar os modelos de 
 - 🌐 **CloudFront à frente do ALB:** Percebi que o CloudFront entrega o conteúdo a partir de pontos de presença próximos do usuário, com HTTPS na ponta do usuário e HTTP até o load balancer.
 - 📮 **Dead-Letter Queue:** Compreendi que a DLQ guarda as mensagens que o backend não conseguiu processar depois de um número máximo de recebimentos, preservando-as para análise em vez de perdê-las.
 - 🧠 **Relevância para a prova:** Os conceitos de Auto Scaling com Launch Templates e políticas de escala, CloudFront como camada de distribuição, SQS com Dead-Letter Queue e visibility timeout, Systems Manager (Parameter Store e Session Manager) e permissões por IAM Roles aparecem com frequência nas questões do SAA-C03, especialmente nos cenários sobre alta disponibilidade, escalabilidade, desacoplamento e segurança.
+
+Com a configuração fora do código, a infraestrutura capaz de se recuperar e uma entrada mais próxima do usuário, a plataforma está pronta para a próxima etapa da série.
 
 ---
 

@@ -1,0 +1,168 @@
+~ $ for i in {1..30}
+> do
+>   echo "Enviando mensagem $i"
+>   aws sqs send-message \
+>     --queue-url "https://sqs.us-west-1.amazonaws.com/669964677870/fila-registros-lucasbarretto" \
+>     --message-body "{\"requestId\":\"teste-$i\",\"data\":\"carga-dia-3-$i\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}"
+> done
+Enviando mensagem 1
+{
+    "MD5OfMessageBody": "3c4e2cc75434e0aa562fffa8f28dbfb5",
+~ $ for i in {1..30}
+> do
+>   echo "Enviando mensagem $i"
+>   aws sqs send-message \
+>     --queue-url "https://sqs.us-west-1.amazonaws.com/669964677870/fila-registros-lucasbarretto" \
+>     --message-body "{\"requestId\":\"teste-$i\",\"data\":\"carga-dia-3-$i\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}"
+> done
+Enviando mensagem 1
+{
+    "MD5OfMessageBody": "3c4e2cc75434e0aa562fffa8f28dbfb5",
+    "MessageId": "08c9e554-3cfb-4f51-b812-8ead547df7cc"
+}
+Enviando mensagem 2
+{
+    "MD5OfMessageBody": "90f18f85f578731a1090bfe35ba4cc0f",
+    "MessageId": "2cad4b4f-a99d-4538-b3aa-b51d0179e566"
+}
+Enviando mensagem 3
+{
+    "MD5OfMessageBody": "4d75e87d4853f91a5d0911679532f097",
+    "MessageId": "1c9015ed-d3c7-46f3-9310-7c82f737426e"
+}
+Enviando mensagem 4
+{
+    "MD5OfMessageBody": "b15de7c70df96fbf28aac338af34a32d",
+    "MessageId": "a04ec156-0024-4d0a-b6d2-73ce7db3ef80"
+}
+Enviando mensagem 5
+{
+    "MD5OfMessageBody": "b181f1aae79c8832c55d306ab8d03699",
+    "MessageId": "6229437b-359c-4ed4-892b-ceb1ad0ff6bd"
+}
+Enviando mensagem 6
+{
+    "MD5OfMessageBody": "b43f10b09526d7ed43ef31d25cf3dfe7",
+    "MessageId": "61927c56-4d7c-4647-ad1b-325aa7d5c46c"
+}
+Enviando mensagem 7
+{
+    "MD5OfMessageBody": "80f3a6e9f4ca008dc9a50589af3e52da",
+    "MessageId": "be677aaa-ad3f-47af-8744-0119481e47fe"
+}
+Enviando mensagem 8
+{
+    "MD5OfMessageBody": "14d42c6202563df2e139199652231357",
+    "MessageId": "bababf3b-2b43-4a23-a28e-62c5e692958b"
+}
+Enviando mensagem 9
+{
+    "MD5OfMessageBody": "e64c8f70c7250a2d310c5cc5a7f80286",
+    "MessageId": "cf2c958f-ca8b-4c04-bfc3-f6bd66183002"
+}
+Enviando mensagem 10
+{
+    "MD5OfMessageBody": "af594aba502f6aa8c4764cf4963ba9d1",
+    "MessageId": "dc1c53c8-8ae1-4b1b-ba4f-2f6adeea6770"
+}
+Enviando mensagem 11
+{
+    "MD5OfMessageBody": "32cc27e6d64a420df2a4f342c27c6081",
+    "MessageId": "595c2bfc-6556-4780-9908-2da6c32d71d5"
+}
+Enviando mensagem 12
+{
+    "MD5OfMessageBody": "352a4bb84499d3ec0bea80cc2de83957",
+    "MessageId": "e930732c-19e2-4ae1-aab0-7bf83525c56f"
+}
+Enviando mensagem 13
+{
+    "MD5OfMessageBody": "f77219d224f0a423de1d05c3e75fe337",
+    "MessageId": "d65ba9b4-650e-4f32-b5b5-61561ecc3907"
+}
+Enviando mensagem 14
+{
+    "MD5OfMessageBody": "98b25e3431d87704bbe34536f84c5bd0",
+    "MessageId": "3f400a78-be72-4722-ac8a-6acd153c3bd1"
+}
+Enviando mensagem 15
+{
+    "MD5OfMessageBody": "2ef692fdac2a438214ce8c6524c0886f",
+    "MessageId": "cda46f9e-e087-4bf0-96fd-bf3b94e8119c"
+}
+Enviando mensagem 16
+{
+    "MD5OfMessageBody": "bc9348540749e8fa93262973aab8b4d6",
+    "MessageId": "fdb7fe36-d400-4701-8b11-91e89ab6346f"
+}
+Enviando mensagem 17
+{
+    "MD5OfMessageBody": "42c176a0a6f8c4c43b35f4088179c740",
+    "MessageId": "19c705b0-124e-4c29-88e3-76a4a085362e"
+}
+Enviando mensagem 18
+{
+    "MD5OfMessageBody": "b9f71fc4e3cc6f80f5437974aa8e4b65",
+    "MessageId": "8573b82f-ac1f-466b-a814-603241b59855"
+}
+Enviando mensagem 19
+{
+    "MD5OfMessageBody": "b49dc14ffcba16eddc1f66c97d77a160",
+    "MessageId": "8eaee427-a337-44f6-a887-4addc3fd8d57"
+}
+Enviando mensagem 20
+{
+    "MD5OfMessageBody": "02c3906364cfc35c0c688a82b9df3bc1",
+    "MessageId": "7b92c9b7-362f-4046-b415-f8f407bbf5f9"
+}
+Enviando mensagem 21
+{
+    "MD5OfMessageBody": "5aa5c577d4b3880c4ad8af0d67159a96",
+    "MessageId": "071924c2-d0f9-4dfd-ab3c-e681da9bdc93"
+}
+Enviando mensagem 22
+{
+    "MD5OfMessageBody": "c59669eafc46b3e368aa36accf4ee2dc",
+    "MessageId": "3a5f74b3-f6f0-4b4c-9ce1-9b6567f5eb27"
+}
+Enviando mensagem 23
+{
+    "MD5OfMessageBody": "a811241b672d112937672f272042c7ee",
+    "MessageId": "d852e613-b009-4f45-a20b-7d0ed01ef324"
+}
+Enviando mensagem 24
+{
+    "MD5OfMessageBody": "52488584c52601570bbe4ddb1c4a540d",
+    "MessageId": "a93c03f0-f402-464c-b56c-2ed1818c0896"
+}
+Enviando mensagem 25
+{
+    "MD5OfMessageBody": "a5e48ce9150c53709674744bfa37cdc5",
+    "MessageId": "8536607b-c7fb-4ef0-9038-720f28f1df32"
+}
+Enviando mensagem 26
+{
+    "MD5OfMessageBody": "f6cf9422daf7ab25a2534dae56a6c3a3",
+    "MessageId": "aa1a361e-3e4b-4408-b2e3-aa6504f3abc9"
+}
+Enviando mensagem 27
+{
+    "MD5OfMessageBody": "5b965a716856c504dc6f0026e1363e70",
+    "MessageId": "ccfb4fed-ffbc-4017-a61a-4e3663b1f379"
+}
+Enviando mensagem 28
+{
+    "MD5OfMessageBody": "f074e3e9e2901d1befbac6fefe895e56",
+    "MessageId": "fd6e6835-5254-4344-b2d6-b2d3dcd0b69d"
+}
+Enviando mensagem 29
+{
+    "MD5OfMessageBody": "dd0e6b23cd2c19a24f339a417ebc3374",
+    "MessageId": "f0310fc9-bd2d-4410-8dcb-4f2b6408c7f5"
+}
+Enviando mensagem 30
+{
+    "MD5OfMessageBody": "98f465bfc8c9ff261e9ad21d9051d7e1",
+    "MessageId": "ea311ee5-846b-4b68-aedd-ddb59d23722b"
+}
+~ $ 
