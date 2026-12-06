@@ -1,6 +1,6 @@
 <h1 align="center">🏗️ Fase 03 – Observabilidade e Operação da Plataforma Web</h1>
 
-<div align="center"><img src="docs/images/cover_pt3.jpg" alt="Capa da Fase 03 – Observabilidade e Operação da Plataforma Web" width="1000" /></div>
+<div align="center"><img src="docs/images/cover_pt3.png" alt="Capa da Fase 03 – Observabilidade e Operação da Plataforma Web" width="1000" /></div>
 
 <p align="center"><strong>CloudWatch, SNS, escala por backlog do SQS, prefix list do CloudFront, PITR e Cost Anomaly Detection sobre a arquitetura da Fase 02</strong></p>
 

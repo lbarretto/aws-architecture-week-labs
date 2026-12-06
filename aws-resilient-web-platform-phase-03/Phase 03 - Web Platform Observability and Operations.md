@@ -1,6 +1,6 @@
 <h1 align="center">🏗️ Phase 03 – Observability and Operations of the Web Platform</h1>
 
-<div align="center"><img src="docs/images/cover_pt3.jpg" alt="Cover of Phase 03 – Observability and Operations of the Web Platform" width="1000" /></div>
+<div align="center"><img src="docs/images/cover_pt3.png" alt="Cover of Phase 03 – Observability and Operations of the Web Platform" width="1000" /></div>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Management-Amazon%20CloudWatch-E7157B?style=flat-square&logo=amazonaws&logoColor=white" alt="Amazon CloudWatch" />
